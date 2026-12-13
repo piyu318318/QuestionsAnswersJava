@@ -1,0 +1,193 @@
+spark is basically distributed computing engine which distributes our data to process it .
+
+Vertical Scaling (Scale Up) and Horizontal Scaling (scale down)
+In simple terms, Vertical Scaling and Horizontal Scaling are two ways to increase the processing capacity of a system when data or workload increases.
+
+1. Vertical Scaling (Scale Up) 
+Vertical scaling means increasing the power of an existing machine.
+
+For example, imagine you have one computer:
+- RAM: 8 GB
+- CPU: 4 cores
+- Storage: 500 GB
+Your application becomes slow because more data is coming in.
+
+You upgrade the same computer:
+- RAM: 32 GB
+- CPU: 16 cores
+- Storage: 1 TB
+
+You haven't added another computer. You have just increased the capacity of the existing computer.
+
+Real-world example: Increasing the RAM and CPU of an AWS EC2 instance.
+
+2. Horizontal Scaling (Scale Out)
+Horizontal scaling means adding more machines to handle the workload.
+Imagine you have one server processing 10,000 records.
+Instead of upgrading that server, you add more servers.
+- Server 1: 10,000 records
+- Server 2: 10,000 records
+- Server 3: 10,000 records
+- Server 4: 10,000 records
+Real-world example: Adding more EC2 instances behind an AWS Load Balancer.
+
+
+3. Difference between Vertical and Horizontal Scaling
+Feature	        Vertical Scaling	                Horizontal Scaling
+Meaning	        Increase machine power	            Add more machines
+Also called	    Scale Up	                        Scale Out
+Machines	    One powerful machine	            Multiple machines
+Cost	        Can become expensive	            Depends on number of machines
+Limit	        Hardware capacity	                Can add more machines
+Example	        8 GB to 32 GB RAM	                1 server to 4 servers
+
+
+Spark architecture
+
+                                                                      Worker node 
+                     <---------->                   <---------->         Executor 
+                                                                Task Task Task Task Task Task 
+
+    Driver Program                     Cluster                         Worker node 
+     spark context   <---------->       manager      <---------->         Executor 
+                                                                Task Task Task Task Task Task 
+
+                    <---------->                     <---------->       Worker node 
+                                                                        Executor 
+                                                                Task Task Task Task Task Task 
+
+                                                                
+                       
+
+Spark architecture has five important components:
+1. Driver
+2. Cluster Manager
+3. Worker Nodes
+4. Executors
+5. Tasks and Partitions
+
+
+
+whenever i submitted the code it will go to driver node , it will break that code in transformations ,stages , jobs task 
+and it will handover all that information to our cluster manager .
+now our driver program request cluster manager to create  worker nodes 
+now all the information that driver program has given to cluster manager will go to these workers 
+and these worker nodes actually execture code transformations 
+
+this is master slave architecture driver is master and worker nodes are slaves.
+
+
+1. Driver (Brain of Spark)
+The Driver is the main controlling process of a Spark application.
+Its responsibilities:
+- Executes your PySpark application.
+- Creates the SparkSession.
+- Converts your code into execution plans.
+- Divides work into stages and tasks.
+- Coordinates executors.
+
+2. Cluster Manager (Resource Manager)
+
+The Cluster Manager manages computing resources across the cluster.
+For example, if your application needs 4 executors, the cluster manager helps allocate resources to run them.
+
+It helps Spark obtain:
+- CPU
+- RAM
+- Worker resources
+- Executor capacity
+
+Popular cluster managers:
+- Standalone Cluster Manager
+- YARN
+- Kubernetes
+
+3. Worker Nodes
+
+Worker Nodes are the machines that provide resources for executing Spark applications.
+For example, your cluster has four virtual machines:
+- VM 1
+- VM 2
+- VM 3
+- VM 4
+Each VM can run Spark executors.
+
+Remember: Worker Node = Machine that provides computing resources
+
+4. Executors
+Executors are processes launched for your Spark application on worker nodes.
+
+Their responsibilities:
+- Execute tasks.
+- Process data partitions.
+- Keep intermediate data in memory or on disk when needed.
+- Return results to the Driver.
+
+
+5. Tasks and Partitions
+This is one of the most important concepts in Spark.
+- Partition = A logical division of data.
+- Task = A unit of work performed on one partition.
+For example, Spark divides your 500 GB dataset into 100 partitions.
+Executors process these partitions through tasks, potentially at the same time.
+
+1. In-Memory Processing
+Meaning: Spark can store data in RAM (memory) instead of repeatedly reading it from disk. This helps speed up processing, especially when the same data is used multiple times.
+Imagine an e-commerce company has 100 GB of transaction data.
+You need to perform three operations:
+- Calculate total sales.
+- Calculate sales by city.
+- Calculate sales by product category.
+Without caching:
+Spark may need to read and process the original data again for each separate operation.
+With caching:
+Spark can cache the DataFrame in memory after its first computation and reuse it for subsequent operations.
+
+2. Lazy Evaluation
+Meaning: Spark does not execute transformations immediately. It waits until you perform an action.
+Let's understand with an example.
+df = spark.read.csv("transactions.csv", header=True)
+df1 = df.filter(df.amount > 100)
+df2 = df1.groupBy("city").sum("amount")
+df2.show()
+
+What happens?
+- read.csv() defines the input.
+- filter() defines a transformation.
+- groupBy() defines another transformation.
+- show() triggers execution
+Spark waits until show() is called before executing the required processing workflow.
+
+Two important terms
+
+Transformation	        Action
+filter()	            show()
+select()	            count()
+groupBy()	            collect()
+dropDuplicates()	    write()
+
+3. Fault Tolerance
+Meaning: Fault tolerance means Spark can recover from certain failures without restarting the entire data-processing workflow from scratch.
+Real-world example
+Imagine you have 500 GB of transaction data distributed across four worker machines.
+While processing, Worker 3 suddenly crashes.
+What happens?
+Spark can detect the failure and, when possible, recompute the lost partitions using the information in its execution lineage.
+
+
+4. Partitioning
+Meaning: Partitioning means dividing a large dataset into smaller logical chunks so Spark can process them in parallel.
+This is one of the most important concepts in PySpark.
+Real-world example
+Imagine your company receives 100 GB of transaction data.
+Instead of processing all 100 GB as one unit, Spark divides it into 10 partitions.
+Each partition contains approximately 10 GB in this simplified example.
+
+What is RDD in Apache Spark?
+RDD stands for Resilient Distributed Dataset.
+In simple words, RDD is a collection of data that is divided into smaller partitions and distributed across multiple machines so Spark can process it in parallel.
+Let's understand each word:
+- Resilient: Can recover from failures using lineage.
+- Distributed: Data can be distributed across multiple machines.
+- Dataset: A collection of records or data.
+
